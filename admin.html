@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#15243b">
+<title>MiSuscripción PRO · Panel maestro</title>
+<style>
+:root{
+  --pitch:#15243b; --grass:#245edb; --bg:#f4f6fa; --surface:#ffffff; --ink:#18273b; --muted:#62728a; --line:#dfe5ee;
+  --card-y:#a45d04; --card-r:#b8323b; --ok:#08794e;
+  --f-display:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; --f-body:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{
+  --pitch:#0b1626; --grass:#5b8cff; --bg:#0e1622; --surface:#182740; --ink:#e8eef7; --muted:#93a5bd; --line:#2c3f5c; color-scheme:dark;}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:500 15px/1.35 var(--f-body)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+#app{max-width:860px;margin:0 auto;min-height:100%}
+.top{background:var(--pitch);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 14px 12px;display:flex;align-items:center;gap:10px}
+.top h1{font:700 22px/1 var(--f-display);letter-spacing:.02em;margin:0;flex:1;min-width:0}
+.top small{display:block;font:500 12px/1.2 var(--f-body);letter-spacing:0;opacity:.8;margin-top:3px}
+.ib{background:rgba(255,255,255,.12);border:0;color:#fff;border-radius:10px;padding:9px 13px;font:600 13px var(--f-body);flex:none}
+main{padding:14px 14px 60px}
+h2.sec{font:700 13px var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:18px 0 8px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+.btn{border:0;border-radius:10px;padding:11px 16px;font:600 15px var(--f-body);background:var(--grass);color:#fff}
+.btn.sec{background:transparent;color:var(--grass);border:1.5px solid var(--grass)}
+.btn.dng{background:var(--card-r);color:#fff}
+.btn.ghost{background:transparent;color:var(--muted);border:1.5px solid var(--line)}
+.btn.sm{padding:7px 12px;font-size:13px}
+.btn.blk{width:100%}
+.btn:disabled{opacity:.55;cursor:default}
+label.f{display:block;font:600 12px var(--f-body);color:var(--muted);margin:10px 0 4px;letter-spacing:.02em}
+.in{width:100%;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 11px;min-height:42px}
+textarea.in{min-height:70px;resize:vertical}
+.mut{color:var(--muted);font-size:13px}
+.tag{display:inline-block;font:600 11px var(--f-body);letter-spacing:.03em;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok);white-space:nowrap}
+.tag.y{background:color-mix(in srgb,var(--card-y) 20%,transparent);color:var(--card-y)}
+.tag.r{background:color-mix(in srgb,var(--card-r) 16%,transparent);color:var(--card-r)}
+.tag.g{background:var(--line);color:var(--muted)}
+.tag.s{background:var(--card-r);color:#fff}
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-bottom:4px}
+.stat div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.stat b{display:block;font:700 24px/1.1 var(--f-display);letter-spacing:.02em}
+.stat small{color:var(--muted);font-size:12px}
+.lname{font:700 19px/1.1 var(--f-display);letter-spacing:.01em}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:4px 14px;margin:8px 0;font-size:14px}
+.kv span{color:var(--muted);font-size:12px;display:block}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.acts select{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:7px 9px;min-height:36px}
+.editbox{border-top:1px solid var(--line);margin-top:12px;padding-top:4px;display:none}
+.editbox.on{display:block}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);padding:11px 16px;border-radius:10px;font:600 14px var(--f-body);box-shadow:0 6px 18px rgba(0,0,0,.3);opacity:0;pointer-events:none;transition:opacity .25s;max-width:min(92vw,560px);text-align:center;z-index:50}
+#toast.on{opacity:1}
+#toast.err{background:var(--card-r);color:#fff}
+.narrow{max-width:440px;margin:6vh auto 0}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="top">
+    <h1>☁ MiSuscripción PRO<small>Panel maestro · XG Digital</small></h1>
+    <button class="ib" id="btnOut" style="display:none">Salir</button>
+  </div>
+  <main id="main"><p class="mut">Cargando…</p></main>
+</div>
+<div id="toast"></div>
+
+<script>
+'use strict';
+var SUPA='https://tyoplpwmgynwsgttodzp.supabase.co';
+var ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InR5b3BscHdtZ3lud3NndHRvZHpwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyMjY0ODYsImV4cCI6MjExMTgwMjQ4Nn0.IETzj2hvr38uP31DkwzZQRfq_y12__PiyRXSw5w7DV0';
+var PIN_KEY='ms_master_pin';
+var MESES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+var PLANES={trial:'Prueba gratis',mensual:'Mensual',trimestral:'Trimestral',semestral:'Semestral',anual:'Anual',permanente:'Permanente'};
+
+function rpc(fn,args){
+  return fetch(SUPA+'/rest/v1/rpc/'+fn,{method:'POST',
+    headers:{'apikey':ANON,'Authorization':'Bearer '+ANON,'Content-Type':'application/json'},
+    body:JSON.stringify(args||{})})
+    .then(function(r){
+      return r.json().catch(function(){return null;}).then(function(data){
+        return {ok:r.ok,status:r.status,data:data};
+      });
+    })
+    .catch(function(){return {ok:false,status:0,data:null};});
+}
+function pin(){try{return sessionStorage.getItem(PIN_KEY)||'';}catch(e){return '';}}
+function setPin(v){try{
+  if(v)sessionStorage.setItem(PIN_KEY,v);else sessionStorage.removeItem(PIN_KEY);
+}catch(e){}}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+var toastT=null;
+function toast(msg,err){
+  var t=document.getElementById('toast');
+  t.textContent=msg;t.className=err?'on err':'on';
+  clearTimeout(toastT);toastT=setTimeout(function(){t.className='';},4200);
+}
+function parseDate(s){
+  if(!s)return null;
+  var p=String(s).slice(0,10).split('-');
+  return new Date(Number(p[0]),Number(p[1])-1,Number(p[2]));
+}
+function fmtDate(s){
+  var d=parseDate(s);
+  if(!d)return '—';
+  return d.getDate()+' '+MESES[d.getMonth()]+' '+d.getFullYear();
+}
+function fmtWhen(iso){
+  if(!iso)return '—';
+  var d=new Date(iso);
+  return d.toLocaleDateString('es-MX',{day:'numeric',month:'short',year:'numeric'})+
+    ' · '+d.toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'});
+}
+function todayLocal(){var n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate());}
+function statusOf(l){
+  if(l.suspended)return {t:'Suspendido',cls:'s'};
+  if(l.plan==='permanente')return {t:'Permanente',cls:'ok'};
+  var d=parseDate(l.paid_until);
+  if(!d)return {t:'Sin fecha',cls:'g'};
+  var days=Math.round((d-todayLocal())/86400000);
+  if(days<0)return {t:'Vencido',cls:'r'};
+  if(days<=5)return {t:'Por vencer',cls:'y'};
+  return {t:'Al corriente',cls:'ok'};
+}
+function spaceLink(id){
+  return new URL('index.html?espacio='+id,location.href).href;
+}
+
+/* ---------------- Vistas de acceso ---------------- */
+function viewSetup(){
+  document.getElementById('btnOut').style.display='none';
+  document.getElementById('main').innerHTML=
+  '<div class="narrow"><div class="card">'+
+  '<h2 class="sec" style="margin-top:0">Crear PIN maestro</h2>'+
+  '<p class="mut">Todavía no hay un PIN maestro de MiSuscripción PRO Web. Crea el tuyo: con él entras a este panel para administrar los espacios de tus clientes (pagos, suspensiones y planes). Debe tener de 4 a 8 números. Puedes usar el mismo de MiTanda o Mi Liga. No lo compartas.</p>'+
+  '<label class="f">PIN maestro</label><input class="in" id="sPin" type="password" inputmode="numeric" autocomplete="off" placeholder="••••">'+
+  '<label class="f">Repite el PIN</label><input class="in" id="sPin2" type="password" inputmode="numeric" autocomplete="off" placeholder="••••">'+
+  '<button class="btn blk" id="sGo" style="margin-top:14px;width:100%">Crear PIN y entrar</button>'+
+  '</div></div>';
+  document.getElementById('sGo').addEventListener('click',async function(){
+    var p1=(document.getElementById('sPin').value||'').trim();
+    var p2=(document.getElementById('sPin2').value||'').trim();
+    if(!/^\d{4,8}$/.test(p1)){toast('El PIN debe tener de 4 a 8 números.',true);return;}
+    if(p1!==p2){toast('Los dos PIN no coinciden.',true);return;}
+    var b=this;b.disabled=true;b.textContent='Creando…';
+    var r=await rpc('ms_admin_setup',{p_pin:p1});
+    b.disabled=false;b.textContent='Crear PIN y entrar';
+    if(r.ok&&r.data===true){setPin(p1);enterPanel();}
+    else toast('No se pudo crear el PIN. Puede que ya exista uno o no haya conexión.',true);
+  });
+}
+function viewLogin(){
+  document.getElementById('btnOut').style.display='none';
+  document.getElementById('main').innerHTML=
+  '<div class="narrow"><div class="card">'+
+  '<h2 class="sec" style="margin-top:0">Panel maestro</h2>'+
+  '<label class="f">PIN maestro</label><input class="in" id="lPin" type="password" inputmode="numeric" autocomplete="off" placeholder="••••">'+
+  '<button class="btn blk" id="lGo" style="margin-top:14px;width:100%">Entrar</button>'+
+  '</div></div>';
+  var inp=document.getElementById('lPin');inp.focus();
+  async function go(){
+    var p=(inp.value||'').trim();
+    if(!p){toast('Escribe tu PIN maestro.',true);return;}
+    var b=document.getElementById('lGo');b.disabled=true;b.textContent='Entrando…';
+    var r=await rpc('ms_admin_check',{p_pin:p});
+    b.disabled=false;b.textContent='Entrar';
+    if(r.ok&&r.data===true){setPin(p);enterPanel();}
+    else if(r.status===0)toast('Sin conexión. Revisa tu internet e inténtalo de nuevo.',true);
+    else toast('PIN incorrecto.',true);
+  }
+  document.getElementById('lGo').addEventListener('click',go);
+  inp.addEventListener('keydown',function(e){if(e.key==='Enter')go();});
+}
+
+/* ---------------- Panel ---------------- */
+var SPACES=[];
+async function enterPanel(){
+  document.getElementById('btnOut').style.display='';
+  await loadPanel();
+}
+async function loadPanel(){
+  var main=document.getElementById('main');
+  var r=await rpc('ms_admin_list',{p_pin:pin()});
+  if(!r.ok){
+    if(r.status===0){main.innerHTML='<div class="card"><p class="mut">Sin conexión. Revisa tu internet y recarga la página.</p></div>';return;}
+    toast('El PIN maestro ya no es válido. Vuelve a entrar.',true);
+    setPin('');viewLogin();return;
+  }
+  SPACES=Array.isArray(r.data)?r.data:[];
+  renderPanel();
+}
+function renderPanel(){
+  var main=document.getElementById('main');
+  var t=todayLocal(),nOk=0,nVen=0,nSus=0;
+  SPACES.forEach(function(l){
+    var d=parseDate(l.paid_until);
+    if(l.suspended){nSus++;return;}
+    if(l.plan!=='permanente'&&d&&d<t)nVen++;
+    else nOk++;
+  });
+  var html='<div class="stat">'+
+    '<div><b>'+SPACES.length+'</b><small>Espacios</small></div>'+
+    '<div><b>'+nOk+'</b><small>Al corriente</small></div>'+
+    '<div><b>'+nVen+'</b><small>Vencidos</small></div>'+
+    '<div><b>'+nSus+'</b><small>Suspendidos</small></div>'+
+    '</div>'+
+    '<p class="mut" style="margin:2px 0 6px">Cada espacio nace con 7 días de prueba gratis. Al registrar un pago se extiende su «pagado hasta»; si vence, el espacio entra en modo consulta (puede ver y respaldar, no modificar). Suspendido = no abre para nadie.</p>';
+  if(!SPACES.length){
+    html+='<div class="card"><p class="mut">Todavía no hay espacios registrados. Cuando un cliente cree su espacio en MiSuscripción PRO Web, aparecerá aquí.</p></div>';
+  }
+  html+=SPACES.map(cardHTML).join('');
+  html+='<div class="card"><h2 class="sec" style="margin-top:0">Cambiar PIN maestro</h2>'+
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">'+
+    '<div><label class="f">PIN nuevo (4 a 8 números)</label><input class="in" id="cpNew" type="password" inputmode="numeric" autocomplete="off"></div>'+
+    '<div><label class="f">Repite el PIN nuevo</label><input class="in" id="cpNew2" type="password" inputmode="numeric" autocomplete="off"></div>'+
+    '</div>'+
+    '<button class="btn sec sm" id="cpGo" style="margin-top:12px">Cambiar PIN</button></div>';
+  main.innerHTML=html;
+  SPACES.forEach(bindCard);
+  document.getElementById('cpGo').addEventListener('click',changePin);
+}
+function planOptions(sel){
+  return Object.keys(PLANES).map(function(k){
+    return '<option value="'+k+'"'+(k===sel?' selected':'')+'>'+PLANES[k]+'</option>';
+  }).join('');
+}
+function cardHTML(l){
+  var st=statusOf(l);
+  var link=spaceLink(l.id);
+  return '<div class="card" id="card-'+l.id+'">'+
+    '<div style="display:flex;align-items:flex-start;gap:8px">'+
+      '<span class="lname" style="flex:1;min-width:0">☁ '+esc(l.name)+'</span>'+
+      '<span class="tag '+st.cls+'">'+st.t+'</span>'+
+    '</div>'+
+    '<div class="kv">'+
+      '<div><span>Dueño/a</span>'+esc(l.owner_name||'—')+(l.owner_phone?' · '+esc(l.owner_phone):'')+'</div>'+
+      '<div><span>Plan</span>'+esc(PLANES[l.plan]||l.plan||'—')+'</div>'+
+      '<div><span>Pagado hasta</span>'+(l.plan==='permanente'?'Sin vencimiento':fmtDate(l.paid_until))+'</div>'+
+      '<div><span>Clientes</span>'+(l.clients!=null?l.clients:'—')+'</div>'+
+      '<div><span>Pagos registrados</span>'+(l.payments!=null?l.payments:'—')+'</div>'+
+      '<div><span>Última actividad</span>'+fmtWhen(l.updated_at)+'</div>'+
+      '<div><span>Creado</span>'+fmtWhen(l.created_at)+'</div>'+
+    '</div>'+
+    (l.notes?'<p class="mut" style="margin:4px 0 0">📝 '+esc(l.notes)+'</p>':'')+
+    '<div class="acts">'+
+      '<a class="btn sm" href="'+link+'" target="_blank" rel="noopener" style="text-decoration:none">Abrir espacio</a>'+
+      '<button class="btn sec sm" data-act="copy">Copiar enlace</button>'+
+      '<select data-pay-months aria-label="Meses a registrar">'+
+        '<option value="1">1 mes</option><option value="3">3 meses</option>'+
+        '<option value="6">6 meses</option><option value="12">12 meses</option></select>'+
+      '<button class="btn sm" data-act="pay">Registrar pago</button>'+
+      '<button class="btn ghost sm" data-act="edit">Editar</button>'+
+      '<button class="btn '+(l.suspended?'sec':'ghost')+' sm" data-act="susp">'+(l.suspended?'Reactivar':'Suspender')+'</button>'+
+      '<button class="btn dng sm" data-act="del">Borrar</button>'+
+    '</div>'+
+    '<div class="editbox" id="edit-'+l.id+'">'+
+      '<label class="f">Nombre del dueño/a</label><input class="in" data-f="owner_name" type="text" maxlength="80" value="'+esc(l.owner_name||'')+'">'+
+      '<label class="f">Teléfono / WhatsApp</label><input class="in" data-f="owner_phone" type="tel" maxlength="30" value="'+esc(l.owner_phone||'')+'">'+
+      '<label class="f">Plan</label><select class="in" data-f="plan">'+planOptions(l.plan)+'</select>'+
+      '<label class="f">Notas</label><textarea class="in" data-f="notes" maxlength="500">'+esc(l.notes||'')+'</textarea>'+
+      '<div class="acts"><button class="btn sm" data-act="save">Guardar</button>'+
+      '<button class="btn ghost sm" data-act="cancel">Cancelar</button></div>'+
+    '</div>'+
+  '</div>';
+}
+function bindCard(l){
+  var card=document.getElementById('card-'+l.id);
+  if(!card)return;
+  card.querySelector('[data-act="copy"]').addEventListener('click',async function(){
+    var link=spaceLink(l.id);
+    try{await navigator.clipboard.writeText(link);toast('Enlace copiado.');}
+    catch(e){window.prompt('Copia el enlace del espacio:',link);}
+  });
+  card.querySelector('[data-act="pay"]').addEventListener('click',async function(){
+    var months=Number(card.querySelector('[data-pay-months]').value)||1;
+    var b=this;b.disabled=true;
+    var r=await rpc('ms_admin_pay',{p_pin:pin(),p_id:l.id,p_months:months});
+    b.disabled=false;
+    if(r.ok&&r.data){toast('Pago registrado: '+l.name+' pagado hasta el '+fmtDate(r.data)+'.');loadPanel();}
+    else toast('No se pudo registrar el pago (¿PIN inválido o sin conexión?).',true);
+  });
+  card.querySelector('[data-act="edit"]').addEventListener('click',function(){
+    document.getElementById('edit-'+l.id).classList.toggle('on');
+  });
+  card.querySelector('[data-act="cancel"]').addEventListener('click',function(){
+    document.getElementById('edit-'+l.id).classList.remove('on');
+  });
+  card.querySelector('[data-act="save"]').addEventListener('click',async function(){
+    var box=document.getElementById('edit-'+l.id);
+    var b=this;b.disabled=true;
+    var r=await rpc('ms_admin_update',{p_pin:pin(),p_id:l.id,
+      p_owner_name:box.querySelector('[data-f="owner_name"]').value,
+      p_owner_phone:box.querySelector('[data-f="owner_phone"]').value,
+      p_plan:box.querySelector('[data-f="plan"]').value,
+      p_notes:box.querySelector('[data-f="notes"]').value});
+    b.disabled=false;
+    if(r.ok&&r.data===true){toast('Datos guardados.');loadPanel();}
+    else toast('No se pudieron guardar los datos (¿PIN inválido o sin conexión?).',true);
+  });
+  card.querySelector('[data-act="susp"]').addEventListener('click',async function(){
+    if(!l.suspended&&!confirm('¿Suspender "'+l.name+'"?\n\nEl espacio dejará de abrirse para todos hasta que lo reactives aquí.'))return;
+    var b=this;b.disabled=true;
+    var r=await rpc('ms_admin_set_suspended',{p_pin:pin(),p_id:l.id,p_suspended:!l.suspended});
+    b.disabled=false;
+    if(r.ok&&r.data===true){toast(l.suspended?'Espacio reactivado.':'Espacio suspendido.');loadPanel();}
+    else toast('No se pudo cambiar el estado (¿PIN inválido o sin conexión?).',true);
+  });
+  card.querySelector('[data-act="del"]').addEventListener('click',async function(){
+    if(!confirm('¿Borrar el espacio "'+l.name+'"?\n\nSe borran todos sus clientes, pagos y configuración. Esto NO se puede deshacer.'))return;
+    if(!confirm('Confirma por segunda vez: ¿borrar definitivamente "'+l.name+'"?'))return;
+    var b=this;b.disabled=true;
+    var r=await rpc('ms_admin_delete',{p_pin:pin(),p_id:l.id});
+    b.disabled=false;
+    if(r.ok&&r.data===true){toast('Espacio borrado.');loadPanel();}
+    else toast('No se pudo borrar el espacio (¿PIN inválido o sin conexión?).',true);
+  });
+}
+async function changePin(){
+  var n1=(document.getElementById('cpNew').value||'').trim();
+  var n2=(document.getElementById('cpNew2').value||'').trim();
+  if(!/^\d{4,8}$/.test(n1)){toast('El PIN nuevo debe tener de 4 a 8 números.',true);return;}
+  if(n1!==n2){toast('Los dos PIN nuevos no coinciden.',true);return;}
+  var b=this;b.disabled=true;
+  var r=await rpc('ms_admin_change_pin',{p_old:pin(),p_new:n1});
+  b.disabled=false;
+  if(r.ok&&r.data===true){setPin(n1);toast('PIN maestro actualizado.');document.getElementById('cpNew').value='';document.getElementById('cpNew2').value='';}
+  else toast('No se pudo cambiar el PIN.',true);
+}
+
+/* ---------------- Arranque ---------------- */
+document.getElementById('btnOut').addEventListener('click',function(){
+  setPin('');SPACES=[];viewLogin();toast('Sesión cerrada.');
+});
+(async function boot(){
+  var ex=await rpc('ms_admin_exists');
+  if(ex.ok&&ex.data===false){viewSetup();return;}
+  if(ex.status===0){toast('Sin conexión. Revisa tu internet.',true);}
+  var p=pin();
+  if(p){
+    var chk=await rpc('ms_admin_check',{p_pin:p});
+    if(chk.ok&&chk.data===true){enterPanel();return;}
+    setPin('');
+  }
+  viewLogin();
+})();
+</script>
+</body>
+</html>
