@@ -156,11 +156,11 @@ var MS_STYLE=
 '.ms-gate{position:fixed;inset:0;z-index:99998;background:var(--bg);overflow:auto;padding:22px 16px 60px}'+
 '.ms-gate .wrap{max-width:560px;margin:0 auto}'+
 '.ms-gate h1{font-size:26px;margin:0 0 4px}.ms-gate .sub{color:var(--muted);margin:0 0 18px}'+
-'.ms-card{background:#fff;border:1px solid var(--line);border-radius:15px;padding:19px;margin-bottom:14px}'+
-'.ms-card h2{font-size:18px;margin:0 0 8px}.ms-card label{display:block;font-weight:600;font-size:13px;margin:12px 0 5px}'+
-'.ms-err{display:none;background:#fcebed;color:var(--red);border:1px solid #f0c4c8;border-radius:10px;padding:10px 12px;margin-bottom:12px}'+
-'.ms-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#eaf1fe;border:1px solid #c9dbfb;color:var(--ink);border-radius:12px;padding:10px 12px;margin-bottom:14px}'+
-'.ms-bar-name{font-weight:700}.ms-bar-status{color:var(--muted);font-size:13px}'+
+'.ms-card{background:#fff;color:#18273b;border:1px solid var(--line);border-radius:15px;padding:19px;margin-bottom:14px}'+
+'.ms-card h2{font-size:18px;margin:0 0 8px;color:#18273b}.ms-card p{color:#4a5a70}.ms-card label{display:block;font-weight:600;font-size:13px;margin:12px 0 5px;color:#18273b}'+
+'.ms-err{display:none;background:#fcebed;color:#b8323b;border:1px solid #f0c4c8;border-radius:10px;padding:10px 12px;margin-bottom:12px}'+
+'.ms-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#eaf1fe;border:1px solid #c9dbfb;color:#18273b;border-radius:12px;padding:10px 12px;margin-bottom:14px}'+
+'.ms-bar-name{font-weight:700}.ms-bar-status{color:#4a5a70;font-size:13px}'+
 '.ms-bar-btns{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}.ms-bar .btn{min-height:36px;padding:6px 10px;font-size:13px}'+
 '.ms-mine{display:block;width:100%;text-align:left;margin-bottom:8px}';
 function msInjectStyle(){
@@ -206,7 +206,7 @@ function msGate(){
     '<label for="msGPin">PIN del espacio (4 a 6 números)</label><input id="msGPin" type="password" inputmode="numeric" autocomplete="off" placeholder="••••">'+
     '<label for="msGPin2">Repite el PIN</label><input id="msGPin2" type="password" inputmode="numeric" autocomplete="off" placeholder="••••">'+
     '<button class="btn primary" id="msGCreate" style="width:100%;margin-top:14px">Crear mi espacio</button>'+
-    '<p style="color:var(--muted);font-size:13px;margin:10px 0 0">Incluye <b>7 días de prueba gratis</b>. Con el PIN administras tu espacio; quien abra el enlace sin el PIN solo podrá consultar.</p></div>'+
+    '<p style="color:#4a5a70;font-size:13px;margin:10px 0 0">Incluye <b>7 días de prueba gratis</b>. Con el PIN administras tu espacio; quien abra el enlace sin el PIN solo podrá consultar.</p></div>'+
     '<div class="ms-card"><h2>Abrir un espacio</h2>'+
     '<label for="msGCode">Pega el enlace o el código del espacio</label><input id="msGCode" type="text" placeholder="https://…?espacio=…">'+
     '<button class="btn" id="msGOpen" style="width:100%;margin-top:12px">Abrir espacio</button></div>'+
@@ -288,7 +288,7 @@ function msUnlockSheet(){
   msOverlay('<h1>MiSuscripción PRO</h1><p class="sub">'+esc(MS.name||'Mi espacio')+'</p>'+
     '<div id="msGateErr" class="ms-err"></div>'+
     '<div class="ms-card"><h2>Desbloquear administrador</h2>'+
-    '<p style="color:var(--muted)">Escribe el PIN de este espacio para administrarlo desde este dispositivo.</p>'+
+    '<p style="color:#4a5a70">Escribe el PIN de este espacio para administrarlo desde este dispositivo.</p>'+
     '<label for="msUPin">PIN (4 a 6 números)</label><input id="msUPin" type="password" inputmode="numeric" autocomplete="off" placeholder="••••">'+
     '<button class="btn primary" id="msUGo" style="width:100%;margin-top:14px">Desbloquear</button>'+
     '<button class="btn" id="msUBack" style="width:100%;margin-top:8px">Volver</button></div>');
